@@ -2,6 +2,10 @@
 
 > **路由守卫只是一层帷幕。扯开它，看看后台有没有真实的锁。**
 
+[![tests](https://github.com/91-wu/mirage-route-guard-auditor/actions/workflows/tests.yml/badge.svg)](https://github.com/91-wu/mirage-route-guard-auditor/actions/workflows/tests.yml)
+
+**GitHub：** <https://github.com/91-wu/mirage-route-guard-auditor>
+
 MIRAGE 是一个“伪装舞会”式的路由守卫审计工具：让五位不速之客依次试着穿过前端的门，把**前台失守**与**后台失守**分开记账，然后写成一份可以当海报看的报告。
 
 它不爆破口令、不导出数据，也（目前）不直接打穿后端。它做的是更安静的事情：在浏览器里观察守卫到底拦截了什么、让什么通过了，再回头问服务器一句——“你是不是也把门开着？”

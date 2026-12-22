@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "MIRAGE — a theatrical route-guard audit harness for Vue/SPA apps. Zero dependencies.",
   "type": "module",
+  "author": "91-wu",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/91-wu/mirage-route-guard-auditor.git"
+  },
+  "homepage": "https://github.com/91-wu/mirage-route-guard-auditor#readme",
+  "bugs": {
+    "url": "https://github.com/91-wu/mirage-route-guard-auditor/issues"
+  },
   "bin": {
     "mirage": "./bin/mirage.mjs"
   },
