@@ -21,6 +21,7 @@
     "demo:serve": "node demo/server.mjs",
     "test": "node --test",
     "test:e2e": "node scripts/e2e.mjs",
+    "pages:stage": "node scripts/stage-pages.mjs",
     "vendor": "node scripts/vendor.mjs",
     "configs": "node scripts/write-configs.mjs"
   },
