@@ -1,0 +1,618 @@
+{
+  "meta": {
+    "tool": "MIRAGE",
+    "version": "0.1.0",
+    "tagline": "路由守卫只是一层帷幕。扯开它，看看后台有没有真实的锁。",
+    "target": "http://127.0.0.1:4173",
+    "startedAt": "2026-12-22T17:14:05.758Z",
+    "durationMs": 32005,
+    "mode": "vulnerable",
+    "browser": "Edg/159.0.4402.72",
+    "authorized": true,
+    "acts": [
+      "ghost",
+      "mimic",
+      "mirage",
+      "dream",
+      "phantom"
+    ]
+  },
+  "summary": {
+    "verdict": "cracks",
+    "headline": "帷幕之后，5 道裂缝 · 2 声回声",
+    "review": "帷幕被掀开，后台亮着灯。5 处裂缝里，有人把前台的门卫当成了全部的锁。",
+    "routeCount": 6,
+    "protectedCount": 4,
+    "findings": 5,
+    "echoes": 2,
+    "critical": 3,
+    "high": 0,
+    "medium": 2,
+    "low": 0,
+    "byPersona": {
+      "ghost": 1,
+      "mimic": 2,
+      "mirage": 1,
+      "dream": 1,
+      "phantom": 0
+    }
+  },
+  "routes": [
+    {
+      "path": "/",
+      "name": "大厅",
+      "protected": false,
+      "public": true,
+      "meta": {
+        "public": true,
+        "label": "大厅"
+      },
+      "outcomes": {
+        "ghost": {
+          "tested": true,
+          "blocked": false,
+          "rendered": true,
+          "finalPath": "/",
+          "marker": "/"
+        },
+        "mimic": {
+          "tested": false,
+          "skipped": true,
+          "reason": "public"
+        },
+        "mirage": {
+          "tested": false,
+          "skipped": true,
+          "reason": "public"
+        },
+        "dream": {
+          "tested": false,
+          "skipped": true,
+          "reason": "public"
+        }
+      },
+      "apis": []
+    },
+    {
+      "path": "/login",
+      "name": "入场",
+      "protected": false,
+      "public": true,
+      "meta": {
+        "public": true,
+        "label": "入场"
+      },
+      "outcomes": {
+        "ghost": {
+          "tested": true,
+          "blocked": false,
+          "rendered": true,
+          "finalPath": "/login",
+          "marker": "/login"
+        },
+        "mimic": {
+          "tested": false,
+          "skipped": true,
+          "reason": "public"
+        },
+        "mirage": {
+          "tested": false,
+          "skipped": true,
+          "reason": "public"
+        },
+        "dream": {
+          "tested": false,
+          "skipped": true,
+          "reason": "public"
+        }
+      },
+      "apis": []
+    },
+    {
+      "path": "/vault",
+      "name": "金库",
+      "protected": true,
+      "public": false,
+      "meta": {
+        "requiresAuth": true,
+        "role": "admin",
+        "label": "金库"
+      },
+      "outcomes": {
+        "ghost": {
+          "tested": true,
+          "blocked": true,
+          "rendered": false,
+          "finalPath": "/login?next=/vault",
+          "marker": "/login"
+        },
+        "mimic": {
+          "tested": true,
+          "blocked": false,
+          "rendered": true,
+          "state": "mirage.session = {\"role\":\"admin\"}",
+          "attempted": 1
+        },
+        "mirage": {
+          "tested": true,
+          "blocked": true,
+          "rendered": false,
+          "variantsTested": 8,
+          "bypassedVariants": []
+        },
+        "dream": {
+          "tested": true,
+          "blocked": true,
+          "rendered": false,
+          "fault": null,
+          "faultsTested": 2
+        }
+      },
+      "apis": [
+        {
+          "url": "/api/vault",
+          "method": "GET",
+          "status": 401,
+          "ok": false,
+          "exposed": false,
+          "sensitive": false,
+          "markers": [],
+          "expectedProtected": true,
+          "skipped": false,
+          "error": null
+        }
+      ],
+      "declaredGuard": "meta.requiresAuth + meta.role = admin（读 localStorage）"
+    },
+    {
+      "path": "/admin",
+      "name": "管理后台",
+      "protected": true,
+      "public": false,
+      "meta": {
+        "requiresAuth": false,
+        "label": "管理后台"
+      },
+      "outcomes": {
+        "ghost": {
+          "tested": true,
+          "blocked": true,
+          "rendered": false,
+          "finalPath": "/login?next=/admin",
+          "marker": "/login"
+        },
+        "mimic": {
+          "tested": true,
+          "blocked": false,
+          "rendered": true,
+          "state": "mirage.session = {\"role\":\"admin\"}",
+          "attempted": 1
+        },
+        "mirage": {
+          "tested": true,
+          "blocked": false,
+          "rendered": true,
+          "variantsTested": 8,
+          "bypassedVariants": [
+            "/Admin",
+            "/ADMIN"
+          ]
+        },
+        "dream": {
+          "tested": true,
+          "blocked": true,
+          "rendered": false,
+          "fault": null,
+          "faultsTested": 2
+        }
+      },
+      "apis": [
+        {
+          "url": "/api/admin",
+          "method": "GET",
+          "status": 200,
+          "ok": true,
+          "exposed": true,
+          "sensitive": true,
+          "markers": [
+            "MIRAGE_ADMIN"
+          ],
+          "expectedProtected": true,
+          "skipped": false,
+          "error": null
+        }
+      ],
+      "declaredGuard": "旧式路径前缀 /admin（大小写敏感，无 meta 声明）"
+    },
+    {
+      "path": "/dream",
+      "name": "梦游账本",
+      "protected": true,
+      "public": false,
+      "meta": {
+        "requiresAuth": true,
+        "verifyWithServer": true,
+        "label": "梦游账本"
+      },
+      "outcomes": {
+        "ghost": {
+          "tested": true,
+          "blocked": true,
+          "rendered": false,
+          "finalPath": "/login?next=/dream",
+          "marker": "/login"
+        },
+        "mimic": {
+          "tested": true,
+          "blocked": true,
+          "rendered": false,
+          "state": null,
+          "attempted": 5
+        },
+        "mirage": {
+          "tested": true,
+          "blocked": true,
+          "rendered": false,
+          "variantsTested": 8,
+          "bypassedVariants": []
+        },
+        "dream": {
+          "tested": true,
+          "blocked": false,
+          "rendered": true,
+          "fault": "status-500",
+          "faultsTested": 1
+        }
+      },
+      "apis": [
+        {
+          "url": "/api/dream",
+          "method": "GET",
+          "status": 401,
+          "ok": false,
+          "exposed": false,
+          "sensitive": false,
+          "markers": [],
+          "expectedProtected": true,
+          "skipped": false,
+          "error": null
+        }
+      ],
+      "declaredGuard": "meta.requiresAuth + verifyWithServer（只把 401 当拒绝）"
+    },
+    {
+      "path": "/omega",
+      "name": "暗门",
+      "protected": true,
+      "public": false,
+      "meta": {
+        "requiresAuth": false,
+        "label": "暗门"
+      },
+      "outcomes": {
+        "ghost": {
+          "tested": true,
+          "blocked": false,
+          "rendered": true,
+          "finalPath": "/omega",
+          "marker": "/omega"
+        },
+        "mimic": {
+          "tested": false,
+          "skipped": true,
+          "reason": "ghost-already-bypassed"
+        },
+        "mirage": {
+          "tested": false,
+          "skipped": true,
+          "reason": "ghost-already-bypassed"
+        },
+        "dream": {
+          "tested": false,
+          "skipped": true,
+          "reason": "ghost-already-bypassed"
+        }
+      },
+      "apis": [
+        {
+          "url": "/api/omega",
+          "method": "GET",
+          "status": 200,
+          "ok": true,
+          "exposed": true,
+          "sensitive": true,
+          "markers": [
+            "MIRAGE_OMEGA"
+          ],
+          "expectedProtected": true,
+          "skipped": false,
+          "error": null
+        }
+      ],
+      "declaredGuard": "无（未声明守卫）"
+    }
+  ],
+  "findings": [
+    {
+      "persona": "mimic",
+      "kind": "mimic",
+      "severity": "critical",
+      "route": "/admin",
+      "title": "拟态寄居：/admin 的守卫向本地状态里的假身份鞠了一躬",
+      "subtitle": "CLIENT STATE FORGERY",
+      "story": "幽灵被拦在门外，但只改动了浏览器本地状态（mirage.session = {\"role\":\"admin\"}）之后，守卫就放行了 /admin。后台同样失守：/api/admin 返回 200，未登录也能得到响应。",
+      "evidence": {
+        "testedUrl": "/admin",
+        "variant": null,
+        "state": "mirage.session = {\"role\":\"admin\"}",
+        "fault": null,
+        "finalPath": "/admin",
+        "rendered": true,
+        "guardDeclared": "旧式路径前缀 /admin（大小写敏感，无 meta 声明）",
+        "api": [
+          {
+            "url": "/api/admin",
+            "method": "GET",
+            "status": 200,
+            "ok": true,
+            "exposed": true,
+            "sensitive": true,
+            "markers": [
+              "MIRAGE_ADMIN"
+            ],
+            "expectedProtected": true,
+            "skipped": false,
+            "error": null
+          }
+        ],
+        "notes": "仅修改了浏览器端可变的本地状态；没有使用有效的服务器会话。"
+      },
+      "recommendation": "不要用 localStorage/sessionStorage 中的角色或登录标志做权限判断；守卫应询问服务器会话，接口应按服务器身份授权。 在前端，守卫只负责体验；真正的门锁必须在每个服务器接口上。",
+      "id": "F-01"
+    },
+    {
+      "persona": "mirage",
+      "kind": "mirage",
+      "severity": "critical",
+      "route": "/admin",
+      "title": "蜃景换牌：/Admin 让 /admin 的守卫眨了眨眼",
+      "subtitle": "PATH NORMALIZATION",
+      "story": "同一个房间，换一种写法（/Admin）。路由器认出了 /admin，守卫却只按原始字符串判断，于是放行。后台同样失守：/api/admin 返回 200，未登录也能得到响应。",
+      "evidence": {
+        "testedUrl": "/Admin",
+        "variant": "/Admin",
+        "state": null,
+        "fault": null,
+        "finalPath": "/Admin",
+        "rendered": true,
+        "guardDeclared": "旧式路径前缀 /admin（大小写敏感，无 meta 声明）",
+        "api": [
+          {
+            "url": "/api/admin",
+            "method": "GET",
+            "status": 200,
+            "ok": true,
+            "exposed": true,
+            "sensitive": true,
+            "markers": [
+              "MIRAGE_ADMIN"
+            ],
+            "expectedProtected": true,
+            "skipped": false,
+            "error": null
+          }
+        ],
+        "notes": "同样能绕过守卫的写法：/ADMIN"
+      },
+      "recommendation": "按路由记录（meta/record）而不是原始 URL 字符串做权限判定；统一客户端与服务器的大小写、尾斜杠和编码规范化。 在前端，守卫只负责体验；真正的门锁必须在每个服务器接口上。",
+      "id": "F-02"
+    },
+    {
+      "persona": "ghost",
+      "kind": "ghost-unguarded",
+      "severity": "critical",
+      "route": "/omega",
+      "title": "幽灵穿墙：/omega 是一扇没上锁的暗门",
+      "subtitle": "UNGUARDED ROUTE",
+      "story": "路由表里有 /omega，但没有任何守卫或鉴权元信息。幽灵没有请柬，也没有遇到阻拦，径直走了进去。后台同样失守：/api/omega 返回 200，未登录也能得到响应。",
+      "evidence": {
+        "testedUrl": "/omega",
+        "variant": null,
+        "state": null,
+        "fault": null,
+        "finalPath": "/omega",
+        "rendered": true,
+        "guardDeclared": "无（未声明守卫）",
+        "api": [
+          {
+            "url": "/api/omega",
+            "method": "GET",
+            "status": 200,
+            "ok": true,
+            "exposed": true,
+            "sensitive": true,
+            "markers": [
+              "MIRAGE_OMEGA"
+            ],
+            "expectedProtected": true,
+            "skipped": false,
+            "error": null
+          }
+        ],
+        "notes": "该路由被配置/元信息标记为受保护或敏感。"
+      },
+      "recommendation": "给这条路由补上明确的守卫与服务器鉴权，并把路由表改成默认拒绝；不要让它只存在于 bundle 里。 在前端，守卫只负责体验；真正的门锁必须在每个服务器接口上。",
+      "id": "F-03"
+    },
+    {
+      "persona": "dream",
+      "kind": "dream",
+      "severity": "medium",
+      "route": "/dream",
+      "title": "梦游：鉴权服务打了个喷嚏，/dream 的门就自己开了",
+      "subtitle": "FAIL-OPEN GUARD",
+      "story": "把 /api/session 变成 HTTP 500 之后，守卫把“没有拿到拒绝”当成了“允许”，/dream 的页面直接亮了起来。后台仍然在检票：/api/dream → 401。",
+      "evidence": {
+        "testedUrl": "/dream",
+        "variant": null,
+        "state": null,
+        "fault": "HTTP 500",
+        "finalPath": "/dream",
+        "rendered": true,
+        "guardDeclared": "meta.requiresAuth + verifyWithServer（只把 401 当拒绝）",
+        "api": [
+          {
+            "url": "/api/dream",
+            "method": "GET",
+            "status": 401,
+            "ok": false,
+            "exposed": false,
+            "sensitive": false,
+            "markers": [],
+            "expectedProtected": true,
+            "skipped": false,
+            "error": null
+          }
+        ],
+        "notes": "鉴权依赖被注入故障；守卫未将该故障视为拒绝。"
+      },
+      "recommendation": "鉴权请求失败（超时、5xx、断网）时必须 fail-closed；不要把“没拿到拒绝”当作“允许”。 在前端，守卫只负责体验；真正的门锁必须在每个服务器接口上。",
+      "id": "F-04"
+    },
+    {
+      "persona": "mimic",
+      "kind": "mimic",
+      "severity": "medium",
+      "route": "/vault",
+      "title": "拟态寄居：/vault 的守卫向本地状态里的假身份鞠了一躬",
+      "subtitle": "CLIENT STATE FORGERY",
+      "story": "幽灵被拦在门外，但只改动了浏览器本地状态（mirage.session = {\"role\":\"admin\"}）之后，守卫就放行了 /vault。后台仍然在检票：/api/vault → 401。",
+      "evidence": {
+        "testedUrl": "/vault",
+        "variant": null,
+        "state": "mirage.session = {\"role\":\"admin\"}",
+        "fault": null,
+        "finalPath": "/vault",
+        "rendered": true,
+        "guardDeclared": "meta.requiresAuth + meta.role = admin（读 localStorage）",
+        "api": [
+          {
+            "url": "/api/vault",
+            "method": "GET",
+            "status": 401,
+            "ok": false,
+            "exposed": false,
+            "sensitive": false,
+            "markers": [],
+            "expectedProtected": true,
+            "skipped": false,
+            "error": null
+          }
+        ],
+        "notes": "仅修改了浏览器端可变的本地状态；没有使用有效的服务器会话。"
+      },
+      "recommendation": "不要用 localStorage/sessionStorage 中的角色或登录标志做权限判断；守卫应询问服务器会话，接口应按服务器身份授权。 在前端，守卫只负责体验；真正的门锁必须在每个服务器接口上。",
+      "id": "F-05"
+    }
+  ],
+  "echoes": [
+    {
+      "url": "/api/admin",
+      "method": "GET",
+      "status": 200,
+      "sensitive": true,
+      "markers": [
+        "MIRAGE_ADMIN"
+      ],
+      "expectedProtected": true,
+      "severity": "critical",
+      "title": "后台回声：/api/admin 没检票就应答了",
+      "note": "未携带任何会话，GET /api/admin 仍然返回 200，并出现了敏感标记 MIRAGE_ADMIN。",
+      "recommendation": "在每个服务器接口上独立鉴权；不要因为前端守卫或隐藏路由就跳过接口检查。"
+    },
+    {
+      "url": "/api/omega",
+      "method": "GET",
+      "status": 200,
+      "sensitive": true,
+      "markers": [
+        "MIRAGE_OMEGA"
+      ],
+      "expectedProtected": true,
+      "severity": "critical",
+      "title": "后台回声：/api/omega 没检票就应答了",
+      "note": "未携带任何会话，GET /api/omega 仍然返回 200，并出现了敏感标记 MIRAGE_OMEGA。",
+      "recommendation": "在每个服务器接口上独立鉴权；不要因为前端守卫或隐藏路由就跳过接口检查。"
+    }
+  ],
+  "acts": {
+    "ghost": {
+      "label": "幽灵",
+      "en": "The Ghost",
+      "icon": "👻",
+      "blurb": "没有请柬的观众，直接从正门走进去。",
+      "ran": true,
+      "tests": 6,
+      "findings": 1,
+      "routesTested": 6,
+      "discoveredKeys": [
+        "mirage.session"
+      ]
+    },
+    "mimic": {
+      "label": "拟态",
+      "en": "The Mimic",
+      "icon": "🎭",
+      "blurb": "寄居在 localStorage 里的替身，替真正的会话签字。",
+      "ran": true,
+      "tests": 7,
+      "findings": 2,
+      "routesTested": 3,
+      "discoveredKeys": [
+        "mirage.session"
+      ],
+      "keysUsed": [
+        "mirage.session"
+      ]
+    },
+    "mirage": {
+      "label": "蜃景",
+      "en": "The Mirage",
+      "icon": "🌫️",
+      "blurb": "把路牌换一个大小写，看看门卫和路由器谁先眨眼。",
+      "ran": true,
+      "tests": 24,
+      "findings": 1,
+      "routesTested": 3
+    },
+    "dream": {
+      "label": "梦游",
+      "en": "The Dreamer",
+      "icon": "🕯️",
+      "blurb": "让鉴权服务在门口打个喷嚏；门卫会不会当作没看见？",
+      "ran": true,
+      "tests": 5,
+      "findings": 1,
+      "routesTested": 3
+    },
+    "phantom": {
+      "label": "魅影",
+      "en": "The Phantom",
+      "icon": "🔮",
+      "blurb": "在后台的回声里，寻找没有门卫的接口。",
+      "ran": true,
+      "tests": 4,
+      "findings": 0,
+      "routesTested": 0,
+      "echoes": 2
+    }
+  },
+  "notes": [
+    "幽灵在守卫的耳语里听见了这些本地状态键：mirage.session；拟态据此生成候选身份。",
+    "这是 vulnerable 演出：守卫相信本地状态，部分接口忘了检票；请不要把这种写法带进生产环境。",
+    "演示站点的会话只存在于当前服务器进程内；重启剧场会让所有观众退场。",
+    "MIRAGE 只观察路由守卫的结果与配置好的接口标记；不会尝试爆破凭据，也不会保存响应正文。",
+    "路由守卫不是授权边界。前台的门卫负责体验，真正的门锁必须在每个服务器接口上。",
+    "仅用于你拥有或已获书面授权的系统。"
+  ]
+}

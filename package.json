@@ -1,0 +1,30 @@
+{
+  "name": "mirage-route-guard-auditor",
+  "version": "0.1.0",
+  "description": "MIRAGE — a theatrical route-guard audit harness for Vue/SPA apps. Zero dependencies.",
+  "type": "module",
+  "bin": {
+    "mirage": "./bin/mirage.mjs"
+  },
+  "scripts": {
+    "demo": "node bin/mirage.mjs demo --mode vulnerable --out reports/vulnerable",
+    "demo:hardened": "node bin/mirage.mjs demo --mode hardened --out reports/hardened",
+    "demo:serve": "node demo/server.mjs",
+    "test": "node --test",
+    "test:e2e": "node scripts/e2e.mjs",
+    "vendor": "node scripts/vendor.mjs",
+    "configs": "node scripts/write-configs.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "security",
+    "route-guard",
+    "vue-router",
+    "authorization",
+    "audit",
+    "masquerade"
+  ],
+  "license": "MIT"
+}

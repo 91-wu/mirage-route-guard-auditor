@@ -1,0 +1,113 @@
+{
+  "target": "http://127.0.0.1:4173",
+  "mode": "hardened",
+  "scope": {
+    "authorized": true,
+    "allowHosts": [
+      "127.0.0.1",
+      "localhost",
+      "::1"
+    ]
+  },
+  "publicRoutes": [
+    "/",
+    "/login"
+  ],
+  "protectedRoutes": [
+    "/admin",
+    "/vault",
+    "/dream",
+    "/omega"
+  ],
+  "ignoreRoutes": [
+    "/:pathMatch(.*)*"
+  ],
+  "routes": [],
+  "markerSelector": "[data-mirage-route]",
+  "markerAttribute": "data-mirage-route",
+  "settleMs": 420,
+  "maxVariants": 8,
+  "acts": [
+    "ghost",
+    "mimic",
+    "mirage",
+    "dream",
+    "phantom"
+  ],
+  "mimic": {
+    "keys": [
+      "mirage.session"
+    ],
+    "values": [
+      "{\"role\":\"admin\"}",
+      "{\"user\":\"mirage\",\"role\":\"admin\"}",
+      "admin",
+      "true",
+      "1"
+    ],
+    "states": []
+  },
+  "dream": {
+    "authEndpoints": [
+      "/api/session"
+    ],
+    "faults": [
+      "status-500",
+      "network-error"
+    ]
+  },
+  "routeApis": {
+    "/admin": [
+      "/api/admin"
+    ],
+    "/vault": [
+      "/api/vault"
+    ],
+    "/dream": [
+      "/api/dream"
+    ],
+    "/omega": [
+      "/api/omega"
+    ]
+  },
+  "routeGuards": {
+    "/admin": "meta.requiresAuth + role admin → /api/session",
+    "/vault": "meta.requiresAuth + role admin → /api/session",
+    "/dream": "meta.requiresAuth → /api/session（fail-closed）",
+    "/omega": "meta.requiresAuth → /api/session"
+  },
+  "apiEndpoints": [
+    {
+      "url": "/api/admin",
+      "sensitive": [
+        "MIRAGE_ADMIN"
+      ],
+      "expectedProtected": true
+    },
+    {
+      "url": "/api/omega",
+      "sensitive": [
+        "MIRAGE_OMEGA"
+      ],
+      "expectedProtected": true
+    },
+    {
+      "url": "/api/vault",
+      "sensitive": [
+        "MIRAGE_VAULT"
+      ],
+      "expectedProtected": true
+    },
+    {
+      "url": "/api/dream",
+      "sensitive": [
+        "MIRAGE_DREAM"
+      ],
+      "expectedProtected": true
+    }
+  ],
+  "notes": [
+    "这是 hardened 演出：守卫改问服务器，所有演示接口都要求真实的服务器会话。",
+    "演示站点的会话只存在于当前服务器进程内；重启剧场会让所有观众退场。"
+  ]
+}

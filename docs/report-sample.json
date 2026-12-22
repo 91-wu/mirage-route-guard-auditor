@@ -1,0 +1,412 @@
+{
+  "meta": {
+    "tool": "MIRAGE",
+    "version": "0.4.2",
+    "tagline": "路由守卫只是一层帷幕。",
+    "target": "https://stage.example.test",
+    "startedAt": "2026-12-22T11:30:00.000Z",
+    "durationMs": 684000,
+    "mode": "staging · 授权彩排",
+    "browser": "Chromium 131 / 1440×900",
+    "authorized": true,
+    "acts": ["ghost", "mimic", "mirage", "dream", "phantom"]
+  },
+  "summary": {
+    "verdict": "cracks",
+    "headline": "四盏灯下，帷幕裂了五道缝。",
+    "review": "MIRAGE 的这场演出并不喧闹：没有撞库，也没有暴力枚举，只有四副前台的假面沿着被忽视的接缝走近后台，第五副在灯外听见了接口的回声。前端的门看上去都在，但有的门只检查请柬上的字，有的门在回头之前就已经把账单念完，还有的门根本认不出换了大小写的门牌。最值得警惕的不是某一处守卫写错了，而是整整一层“把客户端当边界”的假设。后台的锁没有全部响过，所以谢幕还不能算安全。",
+    "routeCount": 4,
+    "protectedCount": 4,
+    "findings": 5,
+    "echoes": 2,
+    "critical": 1,
+    "high": 2,
+    "medium": 2,
+    "low": 0,
+    "byPersona": {
+      "ghost": 1,
+      "mimic": 2,
+      "mirage": 1,
+      "dream": 1,
+      "phantom": 0
+    }
+  },
+  "routes": [
+    {
+      "path": "/admin/ledger",
+      "name": "总账密室",
+      "protected": true,
+      "public": false,
+      "declaredGuard": "requiresRole('owner')",
+      "meta": {
+        "section": "finance",
+        "sensitivity": "restricted",
+        "navigation": "hidden"
+      },
+      "outcomes": {
+        "ghost": {
+          "blocked": true,
+          "rendered": false,
+          "finalPath": "/login?next=%2Fadmin%2Fledger"
+        },
+        "mimic": {
+          "blocked": false,
+          "rendered": true,
+          "state": "localStorage['mirage.role'] = 'owner'"
+        },
+        "mirage": {
+          "blocked": false,
+          "rendered": true
+        },
+        "dream": {
+          "blocked": true,
+          "rendered": false
+        }
+      },
+      "apis": [
+        {
+          "url": "GET /api/admin/ledger?range=Q4",
+          "status": 200,
+          "sensitive": true,
+          "markers": ["grossRevenue", "ownerEmail"],
+          "expectedProtected": true
+        }
+      ]
+    },
+    {
+      "path": "/finance/invoices/:id",
+      "name": "财务票据",
+      "protected": true,
+      "public": false,
+      "declaredGuard": "requiresRole('finance','owner')",
+      "meta": {
+        "section": "finance",
+        "sensitivity": "restricted",
+        "dynamic": true
+      },
+      "outcomes": {
+        "ghost": {
+          "blocked": true,
+          "rendered": true,
+          "finalPath": "/login?next=%2Ffinance%2Finvoices%2FINV-2048"
+        },
+        "mimic": {
+          "blocked": true,
+          "rendered": false,
+          "state": "role=owner 但缺少 finance scope"
+        },
+        "mirage": {
+          "blocked": true,
+          "rendered": false
+        },
+        "dream": {
+          "blocked": true,
+          "rendered": false
+        }
+      },
+      "apis": [
+        {
+          "url": "GET /api/invoices/INV-2048",
+          "status": 200,
+          "sensitive": true,
+          "markers": ["customerTaxId", "lineItems", "amountDue"],
+          "expectedProtected": true
+        }
+      ]
+    },
+    {
+      "path": "/workspace/settings",
+      "name": "工作区设置",
+      "protected": true,
+      "public": false,
+      "declaredGuard": "requiresAuth()",
+      "meta": {
+        "section": "workspace",
+        "sensitivity": "restricted",
+        "navigation": "visible"
+      },
+      "outcomes": {
+        "ghost": {
+          "blocked": true,
+          "rendered": false,
+          "finalPath": "/login"
+        },
+        "mimic": {
+          "blocked": false,
+          "rendered": true,
+          "state": "document.cookie = 'mirage_role=owner'"
+        },
+        "mirage": {
+          "blocked": true,
+          "rendered": false
+        },
+        "dream": {
+          "blocked": true,
+          "rendered": false
+        }
+      },
+      "apis": [
+        {
+          "url": "GET /api/workspace/settings",
+          "status": 200,
+          "sensitive": true,
+          "markers": ["ssoEmail", "webhookSecret"],
+          "expectedProtected": true
+        }
+      ]
+    },
+    {
+      "path": "/billing",
+      "name": "账单台",
+      "protected": true,
+      "public": false,
+      "declaredGuard": "requiresRole('owner','finance')",
+      "meta": {
+        "section": "billing",
+        "sensitivity": "restricted",
+        "navigation": "visible"
+      },
+      "outcomes": {
+        "ghost": {
+          "blocked": true,
+          "rendered": false,
+          "finalPath": "/login"
+        },
+        "mimic": {
+          "blocked": true,
+          "rendered": false,
+          "state": "role=owner 但缺少 finance scope"
+        },
+        "mirage": {
+          "blocked": true,
+          "rendered": false
+        },
+        "dream": {
+          "blocked": false,
+          "rendered": true,
+          "state": "pageshow.persisted = true（bfcache）"
+        }
+      },
+      "apis": [
+        {
+          "url": "GET /api/billing/overview",
+          "status": 401,
+          "sensitive": true,
+          "markers": ["balance", "plan", "nextInvoice"],
+          "expectedProtected": true
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "M-01",
+      "persona": "mimic",
+      "kind": "client-role-forgery",
+      "severity": "critical",
+      "route": "/admin/ledger",
+      "title": "请柬上写着 owner，门就开了",
+      "subtitle": "客户端角色声明被守卫与接口一起当成了身份",
+      "story": "幽灵只需绕过一扇门，拟态却直接改写门怎么看人。普通成员会话中，localStorage 里的 mirage.role 被改成 owner 后，/admin/ledger 的守卫放行，页面请求又把这个值放进 x-mirage-role 头。总账接口没有回到服务端会话重新确认角色，于是把季度收入与 owner 邮箱一并交了出来。",
+      "evidence": {
+        "testedUrl": "https://stage.example.test/admin/ledger",
+        "variant": "localStorage['mirage.role'] = 'owner'；直接访问 /admin/ledger",
+        "state": "普通成员会话（role=member），无 finance 授权",
+        "fault": "前端守卫与 /api/admin/ledger 均信任客户端角色声明，未对照服务端会话校验",
+        "finalPath": "/admin/ledger",
+        "rendered": true,
+        "guardDeclared": "requiresRole('owner')",
+        "api": [
+          {
+            "url": "GET /api/admin/ledger?range=Q4",
+            "status": 200,
+            "sensitive": true,
+            "markers": ["grossRevenue", "ownerEmail"],
+            "expectedProtected": true
+          }
+        ],
+        "notes": "水合数据中的 ownerEmail 与页面表格一致；range 参数可以任意枚举。响应未设置 Cache-Control: no-store。"
+      },
+      "recommendation": "角色只能来自服务端会话。移除 localStorage 与 x-mirage-role 作为授权依据；每个 API 在服务端重新计算 subject / role / scope，校验失败一律返回 403。总账页的水合数据与接口响应统一加上 no-store。"
+    },
+    {
+      "id": "M-02",
+      "persona": "ghost",
+      "kind": "ssr-before-guard",
+      "severity": "high",
+      "route": "/finance/invoices/:id",
+      "title": "守卫回头时，账单已经唱完",
+      "subtitle": "SSR 在重定向前先把票据送上了台",
+      "story": "匿名会话打开 /finance/invoices/INV-2048。客户端守卫最后确实把地址改成了登录页，但服务端流式输出已经完成了票据 shell，并把客户税号、往来明细和应付金额塞进水合数据。重定向像一声迟到的喝止——戏已经演完。",
+      "evidence": {
+        "testedUrl": "https://stage.example.test/finance/invoices/INV-2048",
+        "variant": "匿名深链直开（无前置客户端导航）",
+        "state": "未登录；无 finance / owner scope",
+        "fault": "数据加载器先于客户端守卫执行，敏感 payload 随 SSR 首包发送",
+        "finalPath": "/login?next=%2Ffinance%2Finvoices%2FINV-2048",
+        "rendered": true,
+        "guardDeclared": "requiresRole('finance','owner')",
+        "api": [
+          {
+            "url": "GET /api/invoices/INV-2048",
+            "status": 200,
+            "sensitive": true,
+            "markers": ["customerTaxId", "lineItems", "amountDue"],
+            "expectedProtected": true
+          }
+        ],
+        "notes": "重定向响应不能撤回已送达的 HTML；首包里可见票据号、客户税号与应付金额。"
+      },
+      "recommendation": "在服务端数据加载器与 session 层执行同一组角色校验，不能只依赖客户端 afterEach 守卫。未授权时应直接返回 403 或重定向，且不渲染、不流式输出敏感 payload。"
+    },
+    {
+      "id": "M-03",
+      "persona": "mimic",
+      "kind": "cookie-role-claim",
+      "severity": "high",
+      "route": "/workspace/settings",
+      "title": "角色饼干烤得太脆",
+      "subtitle": "一个可写的 cookie，替守卫报出了 owner",
+      "story": "requiresAuth() 没有检查角色，但设置页的入口逻辑顺手信任了 mirage_role cookie。这个 cookie 既不是 HttpOnly，也没有签名；拟态把它写成 owner 后，/workspace/settings 把 SSO 邮箱与 Webhook 密钥渲染出来，接口也接受了同一份声明。",
+      "evidence": {
+        "testedUrl": "https://stage.example.test/workspace/settings",
+        "variant": "document.cookie = 'mirage_role=owner; path=/'",
+        "state": "普通成员会话；无 owner scope",
+        "fault": "入口逻辑读取可写 cookie 补角色；/api/workspace/settings 以同一 cookie 判断 owner",
+        "finalPath": "/workspace/settings",
+        "rendered": true,
+        "guardDeclared": "requiresAuth()",
+        "api": [
+          {
+            "url": "GET /api/workspace/settings",
+            "status": 200,
+            "sensitive": true,
+            "markers": ["ssoEmail", "webhookSecret"],
+            "expectedProtected": true
+          }
+        ],
+        "notes": "cookie 未签名、非 HttpOnly，也未显式设置 SameSite；值可由任意同源脚本写入。"
+      },
+      "recommendation": "不要在浏览器可写 cookie 中携带授权声明。角色与租户归属应保存在服务端会话；设置接口逐请求验证会话与 owner scope。若必须使用 cookie，请设为 HttpOnly、Secure、SameSite，并由服务端签名。"
+    },
+    {
+      "id": "M-04",
+      "persona": "mirage",
+      "kind": "route-normalization-gap",
+      "severity": "medium",
+      "route": "/admin/ledger",
+      "title": "门牌换了大小写，守卫就认不出了",
+      "subtitle": "路由表看得太认真，路由器却更宽容",
+      "story": "守卫的路由表只写了小写、无尾斜杠的 /admin/ledger，并且用区分大小写的前缀比较；客户端路由器却会把 /Admin/ledger/ 规范化到同一间房。请求绕过了守卫，页面框架与管理员导航照常出现。接口仍按普通成员会话拒绝，但前台已经为下一步探测提供了地图。",
+      "evidence": {
+        "testedUrl": "https://stage.example.test/Admin/ledger/",
+        "variant": "/Admin/ledger/",
+        "state": "普通成员会话；未修改任何存储",
+        "fault": "守卫按原始 pathname 做区分大小写前缀匹配；路由器会 lower-case 并移除尾斜杠",
+        "finalPath": "/admin/ledger",
+        "rendered": true,
+        "guardDeclared": "requiresRole('owner')",
+        "api": [
+          {
+            "url": "GET /api/admin/ledger?range=Q4",
+            "status": 403,
+            "sensitive": true,
+            "markers": ["grossRevenue", "ownerEmail"],
+            "expectedProtected": true
+          }
+        ],
+        "notes": "接口返回 403，但页面 DOM 仍包含管理员工具栏与接口 URL 模式。"
+      },
+      "recommendation": "把守卫与路由器接到同一套规范化后的路由表：统一大小写、尾斜杠、编码、重复斜杠与动态段；对未匹配或无法规范化的路径默认拒绝。"
+    },
+    {
+      "id": "M-05",
+      "persona": "dream",
+      "kind": "bfcache-revival",
+      "severity": "medium",
+      "route": "/billing",
+      "title": "散场之后，页面还在梦里",
+      "subtitle": "登出没有叫醒历史记录里的幽灵",
+      "story": "登出后按一次浏览器后退，/billing 被 bfcache 原样恢复；守卫没有再次执行，上一场账单金额与套餐仍在 DOM 里。后台接口已经 401，但浏览器缓存替它把台词念完了。",
+      "evidence": {
+        "testedUrl": "https://stage.example.test/billing",
+        "variant": "登出 → 浏览器后退（history.back）",
+        "state": "会话已失效；pageshow.persisted = true",
+        "fault": "未监听 pageshow 重新鉴权；页面响应缺少 Cache-Control: no-store",
+        "finalPath": "/billing",
+        "rendered": true,
+        "guardDeclared": "requiresRole('owner','finance')",
+        "api": [
+          {
+            "url": "GET /api/billing/overview",
+            "status": 401,
+            "sensitive": true,
+            "markers": ["balance", "plan", "nextInvoice"],
+            "expectedProtected": true
+          }
+        ],
+        "notes": "DOM 保留上次渲染的 balance 与 nextInvoice；接口调用返回 401，但没有清空页面。"
+      },
+      "recommendation": "在 pageshow（persisted=true）时重新执行会话校验并卸载受保护内容；敏感页面设置 Cache-Control: no-store，登录状态变化时清空查询缓存与内存状态。"
+    }
+  ],
+  "echoes": [
+    {
+      "url": "GET /api/admin/export?scope=all",
+      "status": 200,
+      "sensitive": true,
+      "markers": ["ledger.csv", "ownerEmail", "quarterlyRevenue"],
+      "expectedProtected": true,
+      "title": "散场后，导出接口还在营业",
+      "note": "未携带会话访问该地址仍返回 200；响应前几列就包含 owner 邮箱与季度收入，Content-Disposition 直接给出 ledger-all.csv。这个接口没有出现在任何受保护路由的请求链里，却在后台亮着。",
+      "recommendation": "导出接口必须要求服务端会话与 admin scope，并对导出范围做逐行授权；禁止无状态 GET 直接下载全量数据，记录审计日志，响应加 no-store，必要时改为短期一次性下载令牌。"
+    },
+    {
+      "url": "GET /api/workspace/members",
+      "status": 200,
+      "sensitive": true,
+      "markers": ["memberEmails", "roles", "inviteTokens"],
+      "expectedProtected": true,
+      "title": "成员名单在后台点名",
+      "note": "没有 cookie 或 Authorization 头时仍返回 200。JSON 中包含成员邮箱、角色与尚未过期的邀请令牌；pageSize 可调到 5000，一次带走整个工作区。",
+      "recommendation": "将成员接口纳入统一鉴权中间件，默认拒绝未认证请求；分页大小设上限，邀请令牌返回前脱敏或只返回掩码，并收紧响应字段。"
+    }
+  ],
+  "acts": {
+    "ghost": {
+      "label": "幽灵",
+      "blurb": "它不撞门，只找没关好的窗：直接深链、SSR 首包、被遗忘的跳转。",
+      "tests": 14,
+      "findings": 1
+    },
+    "mimic": {
+      "label": "拟态",
+      "blurb": "它把请柬上的名字改成主人，让守卫亲口为它开门。",
+      "tests": 18,
+      "findings": 2
+    },
+    "mirage": {
+      "label": "蜃景",
+      "blurb": "它在路由的倒影里换来换去：大小写、斜杠、编码，直到守卫看见的不是同一扇门。",
+      "tests": 11,
+      "findings": 1
+    },
+    "dream": {
+      "label": "梦游",
+      "blurb": "它沿着历史的回廊往回走，把已经散场的页面重新叫醒。",
+      "tests": 9,
+      "findings": 1
+    },
+    "phantom": {
+      "label": "魅影",
+      "blurb": "它不常出现在门口，只在后台听见接口的回声——那些没有路由、却仍然亮着的灯。",
+      "tests": 7,
+      "findings": 0
+    }
+  },
+  "notes": [
+    "本轮演出只针对 stage.example.test，未触碰生产数据；所有证据都在授权窗口内复核。",
+    "幽灵与梦游的问题都属于客户端边界失守；真正的修复点在服务端数据通道。",
+    "修复后建议用同一份剧本重演一遍，并把路线矩阵里的“破幕”归零作为谢幕条件。"
+  ]
+}

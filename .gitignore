@@ -1,0 +1,5 @@
+node_modules/
+.tmp/
+.tmp-*/
+edge-*.log
+reports/e2e/
